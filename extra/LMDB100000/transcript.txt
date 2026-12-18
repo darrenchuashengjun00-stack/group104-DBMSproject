@@ -1,0 +1,27 @@
+Python 3.12.16 | py-lmdb 3.0.0 | LMDB (0, 9, 36) | Windows
+  Method    save(s)       bytes  restore(s) verified(s)   rows   stale  target
+Trial 1 | deleted 10000 | pre-delete SHA256 71cfb033c238ca91
+  Image      0.0019     2236416     0.0131     0.1887  100000   50000  False
+  Replay     0.0027     2236485     0.0895     0.2555  100000       0  True
+  CSV.gz     0.1862      704396     0.2268     0.3976  100000   50000  False
+Trial 2 | deleted 10000 | pre-delete SHA256 71cfb033c238ca91
+  Replay     0.0022     2236485     0.0807     0.2648  100000       0  True
+  CSV.gz     0.2970      704396     0.1814     0.3448  100000   50000  False
+  Image      0.0015     2236416     0.0112     0.1880  100000   50000  False
+Trial 3 | deleted 10000 | pre-delete SHA256 71cfb033c238ca91
+  CSV.gz     0.2169      704396     0.2032     0.4200  100000   50000  False
+  Image      0.0018     2236416     0.0115     0.1725  100000   50000  False
+  Replay     0.0024     2236485     0.1045     0.2922  100000       0  True
+Trial 4 | deleted 10000 | pre-delete SHA256 71cfb033c238ca91
+  Image      0.0040     2236416     0.0134     0.2128  100000   50000  False
+  Replay     0.0049     2236485     0.0884     0.2606  100000       0  True
+  CSV.gz     0.2613      704396     0.1682     0.3960  100000   50000  False
+Trial 5 | deleted 10000 | pre-delete SHA256 71cfb033c238ca91
+  Replay     0.0043     2236485     0.1516     0.5584  100000       0  True
+  CSV.gz     0.2158      704396     0.1694     0.3145  100000   50000  False
+  Image      0.0035     2236416     0.0100     0.1567  100000   50000  False
+Median seconds: save / restore / restore including checks
+CSV.gz 0.21693 0.18142 0.396
+Image 0.00193 0.01152 0.18799
+Replay 0.00265 0.08955 0.26485
+PASS: 15 restores and 5 over-replay controls. See runs.csv for hashes.

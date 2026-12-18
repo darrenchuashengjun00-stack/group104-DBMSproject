@@ -1,0 +1,4 @@
+SQLite: attempt to write a readonly database
+LMDB: Cannot start write transaction with read-only environment.: The data is invalid.
+
+Both read and writable controls passed.

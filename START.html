@@ -1,0 +1,418 @@
+<!doctype html><meta charset="utf-8"><title>Group 104 | Recovery tests</title><style>body{font:17px/1.6 system-ui;color:#17344a;max-width:980px;margin:auto;padding:4%}table{border-collapse:collapse;width:100%}td,th{padding:5px;text-align:left;border-bottom:1px solid #ccd}tr:nth-child(even){background:#edf6f6}summary{cursor:pointer;color:#06615f;font-weight:bold;padding:10px}pre{background:#102c40;color:white;padding:15px;overflow:auto}img{max-width:100%}</style><b>SEG2102 / GROUP 104</b><h1>Recovering deleted orders in SQLite and LMDB</h1><p>无需安装 Python。点击下方文件名即可查看代码和截图。下表为实际恢复耗时中位数，单位为毫秒。</p><h2>90 restores · 3 sizes · 2 engines</h2><p>Replay matched all 30 pre-deletion targets. Each of the 60 base restores left 50,000 outdated values. Read-only handles blocked changes on both engines.</p><table><tr><th>engine</th><th>orders</th><th>method</th><th>median_restore_ms</th><th>median_bytes</th></tr><tr><td>SQLite</td><td>100000</td><td>SQL.gz</td><td>223.75</td><td>740003</td></tr><tr><td>SQLite</td><td>100000</td><td>Image</td><td>29.74</td><td>2539520</td></tr><tr><td>SQLite</td><td>100000</td><td>Replay</td><td>46.76</td><td>2539589</td></tr><tr><td>LMDB</td><td>100000</td><td>CSV.gz</td><td>181.42</td><td>704396</td></tr><tr><td>LMDB</td><td>100000</td><td>Image</td><td>11.52</td><td>2236416</td></tr><tr><td>LMDB</td><td>100000</td><td>Replay</td><td>89.55</td><td>2236485</td></tr><tr><td>SQLite</td><td>250000</td><td>SQL.gz</td><td>814.16</td><td>1847461</td></tr><tr><td>SQLite</td><td>250000</td><td>Image</td><td>51.9</td><td>6414336</td></tr><tr><td>SQLite</td><td>250000</td><td>Replay</td><td>118.34</td><td>6414405</td></tr><tr><td>LMDB</td><td>250000</td><td>CSV.gz</td><td>530.08</td><td>1769408</td></tr><tr><td>LMDB</td><td>250000</td><td>Image</td><td>39.45</td><td>5570560</td></tr><tr><td>LMDB</td><td>250000</td><td>Replay</td><td>106.75</td><td>5570629</td></tr><tr><td>SQLite</td><td>500000</td><td>SQL.gz</td><td>1139.7</td><td>3693866</td></tr><tr><td>SQLite</td><td>500000</td><td>Image</td><td>59.85</td><td>12865536</td></tr><tr><td>SQLite</td><td>500000</td><td>Replay</td><td>80.82</td><td>12865605</td></tr><tr><td>LMDB</td><td>500000</td><td>CSV.gz</td><td>687.85</td><td>3544436</td></tr><tr><td>LMDB</td><td>500000</td><td>Image</td><td>17.4</td><td>11124736</td></tr><tr><td>LMDB</td><td>500000</td><td>Replay</td><td>80.3</td><td>11124805</td></tr></table><h2>Execution evidence</h2><details><summary>results</summary><img src="results/execution-1872.png"></details><details><summary>nosql</summary><img src="nosql/execution-1869.png"></details><details><summary>extra</summary><img src="extra/execution-956.png"></details><h2>Source code and instructions</h2><details><summary>README.md</summary><pre># Group 104 v2 • SQLite and LMDB
+
+Open START.html in a browser to read the results, screenshots and Python files without installing Python. The matching Word report is titled Recovering Deleted Orders in SQLite and LMDB. Keep any documents with student IDs or signatures outside the public repository.
+
+## Extra checks for Table V and access control
+
+The extra/ directory contains the small disposable access test results and the 100,000 and 250,000 order runs. Run python scale.py to validate all 90 recorded restore rows and regenerate scale.csv. Run python extra.py extra_new after installing requirements to repeat the additional tests. Then run python scale.py extra_new results nosql to combine them with the recorded 500,000-order runs. Substitute sql_new and kv_new for results and nosql if you repeated the main runs. Use a fresh extracted copy to avoid replacing the summary files. For a live Windows screenshot use ./capture.ps1 -Script extra.py -Run extra_new with the desired Python executable via -Python.
+
+# Recovering deleted orders in SQLite and LMDB
+
+The two experiments generate the same 500,000 synthetic orders in temporary local databases. No database server, account or private data is needed. All deletes target the generated copies. Run with ordinary Python (assertions enabled).
+
+## Inspect the recorded run
+
+Open results/ for SQLite and nosql/ for LMDB. Each contains an intermediate and a final PNG capture of the live Windows Forms runner, a transcript, events.json and runs.csv. Open timing.svg in a browser. The 20 conference sources are linked in sources.md.
+
+Run `python analyse.py` in this folder to check the 30 recorded restores, compare the three stage hashes across engines and rebuild summary.csv and timing.svg. Only the standard library is needed for analysis. The summary uses milliseconds, while runs.csv uses seconds. The chart scale is fixed to the recorded run.
+
+## Reproduce in fresh directories
+
+Tested on Windows 11 with Python 3.12.16, SQLite 3.55.0 and py-lmdb 3.0.0 (LMDB 0.9.36). SQLite is supplied with Python. For Windows PowerShell, from the extracted folder run
+
+    python -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\.venv\Scripts\python.exe benchmark.py sql_new
+    .\.venv\Scripts\python.exe keyvalue.py kv_new
+    .\.venv\Scripts\python.exe analyse.py sql_new kv_new
+
+For live window captures, replace the two benchmark commands with
+
+    .\capture.ps1 -Python .\.venv\Scripts\python.exe -Script benchmark.py -Run sql_new
+    .\capture.ps1 -Python .\.venv\Scripts\python.exe -Script keyvalue.py -Run kv_new
+
+Choose new run names each time. Analysis replaces the root summary and chart, so use a separate extracted copy for reruns. Locked temporary LMDB files can remain after Windows cleanup. Timing varies with cache state and machine load.
+
+## Interpretation
+
+The base archive predates all corrections. The target is after events 1â€“3. The fourth event deletes every tenth order. False in the target column is expected for both base-only paths. Each reproduces the base hash while leaving 50,000 prices stale. Replay must return the target hash. Each additional over-replay control must reproduce the damaged hash. These controls are asserted inside the benchmark scripts. The JSON history is written after the fault and models a known cutoff. It is unsuitable for live disaster recovery.
+
+The report uses exact byte lengths, median capture, median restore and median time including validation. Replay reuses the image capture time. Its capture adds JSON serialization and writing. The verified interval includes all restore work, a digest scan and amount checks, plus SQLite integrity_check. The benchmark does not force a cold cache or measure service downtime.
+
+OpenAI Codex assisted with implementation, execution, analysis and documentation.
+</pre></details><details><summary>analyse.py</summary><pre>&quot;&quot;&quot;Verify both datasets and redraw the paper&#x27;s chart. Python standard library.&quot;&quot;&quot;
+import csv, sys, statistics as st
+from pathlib import Path
+from xml.sax.saxutils import escape
+sources = sys.argv[1:] or [&#x27;results&#x27;,&#x27;nosql&#x27;]
+hashes = set()
+svg = [&#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;900&quot; height=&quot;480&quot; viewBox=&quot;0 0 900 480&quot;&gt;&lt;rect width=&quot;900&quot; height=&quot;480&quot; fill=&quot;white&quot;/&gt;&#x27;]
+def label(x,y,s):
+    svg.append(f&#x27;&lt;text x=&quot;{x}&quot; y=&quot;{y}&quot; font-family=&quot;Arial&quot; font-size=&quot;25&quot;&gt;{escape(s)}&lt;/text&gt;&#x27;)
+label(10,35,&#x27;Median time (ms)     /     restore only vs. including verification&#x27;)
+summary = []
+for j,source in enumerate(sources):
+    rows=list(csv.DictReader((Path(source)/&#x27;runs.csv&#x27;).open()))
+    assert len(rows)==15
+    for r in rows:
+        hashes.add((r[&#x27;base&#x27;],r[&#x27;target&#x27;],r[&#x27;damaged&#x27;]))
+        replay = r[&#x27;method&#x27;]==&#x27;Replay&#x27;
+        assert r[&#x27;recovered&#x27;]==r[&#x27;target&#x27; if replay else &#x27;base&#x27;]
+        assert int(r[&#x27;stale&#x27;])==(0 if replay else 50000) and int(r[&#x27;rows&#x27;])==500000
+    for n,m in enumerate(((&#x27;SQL.gz&#x27;,&#x27;CSV.gz&#x27;)[j],&#x27;Image&#x27;,&#x27;Replay&#x27;)):
+        data=[r for r in rows if r[&#x27;method&#x27;]==m]
+        assert sorted(r[&#x27;trial&#x27;] for r in data)==list(&#x27;12345&#x27;)
+        save,size,restore,total=[st.median(float(r[k]) for r in data) for k in (&#x27;save_s&#x27;,&#x27;bytes&#x27;,&#x27;restore_s&#x27;,&#x27;verified_s&#x27;)]
+        times=[float(r[&#x27;restore_s&#x27;]) for r in data]
+        engine=[&#x27;SQLite&#x27;,&#x27;LMDB&#x27;][j]
+        summary.append([engine,m,int(size),*[round(t*1000,2) for t in (save,restore,total,min(times),max(times))]])
+        y=62+65*(3*j+n)
+        label(10,y+26,engine+&#x27; &#x27;+m)
+        for t,c in [(total,&#x27;#aed5d1&#x27;),(restore,&#x27;#164466&#x27;)]:
+            svg.append(f&#x27;&lt;rect x=&quot;205&quot; y=&quot;{y}&quot; width=&quot;{t*245}&quot; height=&quot;34&quot; fill=&quot;{c}&quot;/&gt;&#x27;)
+        label(699,y+26,f&#x27;{restore*1000:.1f} / {total*1000:.1f}&#x27;)
+label(10,473,&#x27;Dark = restore     Light = additional checks     Scale: 0 to 2000 ms&#x27;)
+assert len(hashes)==1 and len(set(next(iter(hashes))))==3
+with open(&#x27;summary.csv&#x27;,&#x27;w&#x27;,newline=&#x27;&#x27;) as f:
+    w=csv.writer(f)
+    w.writerow(&#x27;engine method bytes save_ms restore_ms verified_ms min_restore_ms max_restore_ms&#x27;.split())
+    w.writerows(summary)
+Path(&#x27;timing.svg&#x27;).write_text(&#x27;\n&#x27;.join(svg+[&#x27;&lt;/svg&gt;&#x27;]))
+for row in summary: print(*row)
+print(&#x27;Cross-engine hashes agree:&#x27;,*next(iter(hashes)),sep=&#x27;\n&#x27;)
+</pre></details><details><summary>benchmark.py</summary><pre>&quot;&quot;&quot;Run in a new results directory. Python 3.10+, standard library only.&quot;&quot;&quot;
+import csv, gzip, hashlib, json, platform, sqlite3, sys, tempfile
+from pathlib import Path
+from time import perf_counter as clock
+from statistics import median
+
+N = int(sys.argv[2]) if len(sys.argv)&gt;2 else 500000
+assert N in (100000,250000,500000)
+out = Path(sys.argv[1] if len(sys.argv)&gt;1 else &#x27;results&#x27;)
+out.mkdir(exist_ok=False)
+methods = [&#x27;SQL.gz&#x27;,&#x27;Image&#x27;,&#x27;Replay&#x27;]
+update = &#x27;UPDATE orders SET cents=cents+1 WHERE id&lt;=?&#x27;
+delete = &#x27;DELETE FROM orders WHERE id%10=0&#x27;
+records = []
+def digest(db):
+    assert db.execute(&#x27;pragma integrity_check&#x27;).fetchall()==[(&#x27;ok&#x27;,)]
+    h = hashlib.sha256()
+    for row in db.execute(&#x27;select * from orders order by id&#x27;):
+        h.update((&#x27;%d,%d,%d\n&#x27;%row).encode())
+    return h.hexdigest()
+
+def trial(folder,r):
+    live = sqlite3.connect(folder/&#x27;live.db&#x27;)
+    live.execute(&#x27;create table orders(id integer primary key, customer integer not null, cents integer check(cents&gt;0))&#x27;)
+    live.executemany(&#x27;insert into orders values(?,?,?)&#x27;,((i,i%25000,100+i*97%100000) for i in range(1,N+1)))
+    live.execute(&#x27;create index buyer on orders(customer)&#x27;)
+    live.commit()
+    base = digest(live)
+    dump, img, log = (folder/p for p in [&#x27;base.sql.gz&#x27;,&#x27;base.db&#x27;,&#x27;events.json&#x27;])
+    times = {}
+    for m in methods[:2][::1 if r%2 else -1]:
+        start = clock()
+        if m==&#x27;SQL.gz&#x27;:
+            with gzip.open(dump,&#x27;wt&#x27;,compresslevel=6,encoding=&#x27;utf8&#x27;) as f:
+                for line in live.iterdump():
+                    f.write(line+&#x27;\n&#x27;)
+        else:
+            dest = sqlite3.connect(img)
+            live.backup(dest)
+            dest.close()
+        times[m] = clock()-start
+    events = []
+    for k in [1000,10000,50000]:
+        live.execute(update,(k,))
+        live.commit()
+        events.append([&#x27;raise&#x27;,k])
+    target = digest(live)
+    assert live.execute(delete).rowcount==N//10
+    live.commit()
+    events.append([&#x27;delete&#x27;,10])
+    damaged = digest(live)
+    live.close()
+    start = clock()
+    log.write_text(json.dumps(events),encoding=&#x27;ascii&#x27;)
+    times[&#x27;Replay&#x27;] = times[&#x27;Image&#x27;]+clock()-start
+    print(&#x27;Trial&#x27;,r,f&#x27;| deleted {N//10} | pre-delete SHA256&#x27;,target[:16],flush=True)
+    for m in methods[r%3:]+methods[:r%3]:
+        path = folder/(m+&#x27;.db&#x27;)
+        start = clock()
+        db = sqlite3.connect(path)
+        if m==&#x27;SQL.gz&#x27;:
+            with gzip.open(dump,&#x27;rt&#x27;,encoding=&#x27;utf8&#x27;) as f:
+                db.executescript(f.read())
+        else:
+            src = sqlite3.connect(img)
+            src.backup(db)
+            src.close()
+            if m==&#x27;Replay&#x27;:
+                for op,k in json.loads(log.read_text())[:3]:
+                    assert op==&#x27;raise&#x27;
+                    db.execute(update,(k,))
+                db.commit()
+        restore = clock()-start
+        actual = digest(db)
+        count,wrong = db.execute(&#x27;select count(*),sum(cents != 100+id*97%100000+(id&lt;=1000)+(id&lt;=10000)+(id&lt;=50000)) from orders&#x27;).fetchone()
+        verified = clock()-start
+        assert count==N and actual==(target if m==&#x27;Replay&#x27; else base)
+        assert wrong==(0 if m==&#x27;Replay&#x27; else 50000)
+        size = dump.stat().st_size if m==&#x27;SQL.gz&#x27; else img.stat().st_size+(log.stat().st_size if m==&#x27;Replay&#x27; else 0)
+        records.append([r,m,times[m],size,restore,verified,count,wrong,base,target,damaged,actual])
+        print(f&#x27;  {m:8} {times[m]:8.4f}  {size:10}  {restore:9.4f}  {verified:9.4f}  {count}  {wrong:6}  {actual==target}&#x27;,flush=True)
+        if m==&#x27;Replay&#x27;:
+            db.execute(delete)
+            db.commit()
+            assert digest(db)==damaged
+        db.close()
+    (out/&#x27;events.json&#x27;).write_bytes(log.read_bytes())
+
+print(&#x27;Python&#x27;,platform.python_version(),&#x27;| SQLite&#x27;,sqlite3.sqlite_version,&#x27;|&#x27;,platform.platform())
+print(&#x27;  Method    save(s)       bytes  restore(s) verified(s)   rows   stale  target&#x27;)
+for r in range(1,6):
+    with tempfile.TemporaryDirectory() as tmp:
+        trial(Path(tmp),r)
+    with (out/&#x27;runs.csv&#x27;).open(&#x27;w&#x27;,newline=&#x27;&#x27;) as f:
+        w = csv.writer(f)
+        w.writerow(&#x27;trial method save_s bytes restore_s verified_s rows stale base target damaged recovered&#x27;.split())
+        w.writerows(records)
+print(&#x27;Median seconds: save / restore / restore including checks&#x27;)
+for m in methods:
+    print(m,*(round(median(x[i] for x in records if x[1]==m),5) for i in (2,4,5)))
+print(&#x27;PASS: 15 restores and 5 over-replay controls. See runs.csv for hashes.&#x27;)
+</pre></details><details><summary>extra.py</summary><pre>&quot;&quot;&quot;Additional scale and access checks. Run from the repository directory.&quot;&quot;&quot;
+from pathlib import Path
+import tempfile,sys,subprocess,sqlite3,csv,lmdb
+root=Path(sys.argv[1] if len(sys.argv)&gt;1 else &#x27;extra&#x27;)
+root.mkdir(exist_ok=False)
+if not __debug__: raise RuntimeError(&#x27;Enable assertions&#x27;)
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    path=Path(folder)/&#x27;test.db&#x27;
+    db=sqlite3.connect(path)
+    db.execute(&#x27;create table orders(id integer primary key)&#x27;)
+    db.execute(&#x27;insert into orders values(1)&#x27;)
+    db.commit()
+    db.close()
+    db=sqlite3.connect(path.as_uri()+&#x27;?mode=ro&#x27;,uri=True)
+    assert db.execute(&#x27;select * from orders&#x27;).fetchall()==[(1,)]
+    try: db.execute(&#x27;delete from orders&#x27;)
+    except sqlite3.OperationalError as e:
+        assert e.sqlite_errorcode==sqlite3.SQLITE_READONLY
+        sql=str(e)
+    else: raise AssertionError(&#x27;unexpected write&#x27;)
+    db.close()
+    db=sqlite3.connect(path)
+    assert db.execute(&#x27;select * from orders&#x27;).fetchall()==[(1,)]
+    assert db.execute(&#x27;delete from orders&#x27;).rowcount==1
+    db.commit()
+    assert db.execute(&#x27;select count(*) from orders&#x27;).fetchone()==(0,)
+    db.close()
+    envpath=str(Path(folder)/&#x27;store&#x27;)
+    env=lmdb.open(envpath)
+    with env.begin(write=True) as tx: tx.put(b&#x27;1&#x27;,b&#x27;order&#x27;)
+    env.close()
+    env=lmdb.open(envpath,readonly=True)
+    with env.begin() as tx: assert tx.get(b&#x27;1&#x27;)==b&#x27;order&#x27;
+    try:
+        with env.begin(write=True) as tx: tx.delete(b&#x27;1&#x27;)
+    except (lmdb.ReadonlyError,lmdb.Error) as e:
+        kv=str(e)
+        assert any(x in kv.lower() for x in [&#x27;denied&#x27;,&#x27;readonly&#x27;,&#x27;read-only&#x27;,&#x27;permission&#x27;])
+    else: raise AssertionError(&#x27;unexpected write&#x27;)
+    env.close()
+    env=lmdb.open(envpath)
+    with env.begin(write=True) as tx:
+        assert tx.get(b&#x27;1&#x27;)==b&#x27;order&#x27;
+        assert tx.delete(b&#x27;1&#x27;)
+    with env.begin() as tx: assert tx.get(b&#x27;1&#x27;) is None
+    env.close()
+for engine,msg in [(&#x27;SQLite&#x27;,sql),(&#x27;LMDB&#x27;,kv)]:
+    print(engine,&#x27;read OK | write blocked:&#x27;,msg)
+    print(&#x27;  Record intact. Reopened writable: delete succeeded.&#x27;)
+(root/&#x27;access.txt&#x27;).write_text(&#x27;SQLite: &#x27;+sql+&#x27;\nLMDB: &#x27;+kv+&#x27;\nBoth read and writable controls passed.\n&#x27;)
+for n in (100000,250000):
+    for engine,script in [(&#x27;SQLite&#x27;,&#x27;benchmark.py&#x27;),(&#x27;LMDB&#x27;,&#x27;keyvalue.py&#x27;)]:
+        dest=root/(engine+str(n))
+        print(engine,n,&#x27;orders | running 5 trials...&#x27;)
+        log=subprocess.check_output([sys.executable,&#x27;-u&#x27;,script,str(dest),str(n)],text=True)
+        (dest/&#x27;transcript.txt&#x27;).write_text(log)
+        print(*log.splitlines()[-4:-1],sep=&#x27; | &#x27;)
+        assert &#x27;PASS:&#x27; in log
+print(&#x27;PASS: 60 additional restores, 20 over-replay controls and both access tests.&#x27;)
+</pre></details><details><summary>keyvalue.py</summary><pre>&quot;&quot;&quot;LMDB counterpart. Install requirements.txt first.&quot;&quot;&quot;
+import csv, gzip, hashlib, json, platform, shutil, struct, sys, tempfile
+from pathlib import Path
+from time import perf_counter as clock
+from statistics import median
+import lmdb
+
+N = int(sys.argv[2]) if len(sys.argv)&gt;2 else 500000
+assert N in (100000,250000,500000)
+out = Path(sys.argv[1] if len(sys.argv)&gt;1 else &#x27;kv&#x27;)
+out.mkdir(exist_ok=False)
+methods = [&#x27;CSV.gz&#x27;,&#x27;Image&#x27;,&#x27;Replay&#x27;]
+records = []
+key = struct.Struct(&#x27;&gt;I&#x27;)
+value = struct.Struct(&#x27;&gt;II&#x27;)
+def open_db(path):
+    return lmdb.open(str(path),map_size=128*1024*1024)
+def scan(db):
+    with db.begin() as tx:
+        for k,v in tx.cursor():
+            yield key.unpack(k)[0],*value.unpack(v)
+def digest(db):
+    h = hashlib.sha256()
+    for row in scan(db):
+        h.update((&#x27;%d,%d,%d\n&#x27;%row).encode())
+    return h.hexdigest()
+def apply(db,events):
+    with db.begin(write=True) as tx:
+        for op,n in events:
+            if op==&#x27;raise&#x27;:
+                for i in range(1,n+1):
+                    k = key.pack(i)
+                    c,a = value.unpack(tx.get(k))
+                    tx.put(k,value.pack(c,a+1))
+            else:
+                assert op==&#x27;delete&#x27;
+                for i in range(n,N+1,n):
+                    assert tx.delete(key.pack(i))
+def trial(folder,r):
+    live = open_db(folder/&#x27;live&#x27;)
+    with live.begin(write=True) as tx:
+        for i in range(1,N+1):
+            tx.put(key.pack(i),value.pack(i%25000,100+i*97%100000),append=True)
+    base = digest(live)
+    dump,img,log = (folder/p for p in [&#x27;base.csv.gz&#x27;,&#x27;image&#x27;,&#x27;events.json&#x27;])
+    img.mkdir()
+    times = {}
+    for m in methods[:2][::1 if r%2 else -1]:
+        start = clock()
+        if m==&#x27;CSV.gz&#x27;:
+            with gzip.open(dump,&#x27;wt&#x27;,compresslevel=6,encoding=&#x27;ascii&#x27;,newline=&#x27;&#x27;) as f:
+                csv.writer(f).writerows(scan(live))
+        else:
+            live.copy(str(img))
+        times[m] = clock()-start
+    events = []
+    for k in [1000,10000,50000]:
+        apply(live,[[&#x27;raise&#x27;,k]])
+        events.append([&#x27;raise&#x27;,k])
+    target = digest(live)
+    events.append([&#x27;delete&#x27;,10])
+    apply(live,events[-1:])
+    damaged = digest(live)
+    live.close()
+    start = clock()
+    log.write_text(json.dumps(events),encoding=&#x27;ascii&#x27;)
+    times[&#x27;Replay&#x27;] = times[&#x27;Image&#x27;]+clock()-start
+    print(&#x27;Trial&#x27;,r,f&#x27;| deleted {N//10} | pre-delete SHA256&#x27;,target[:16],flush=True)
+    for m in methods[r%3:]+methods[:r%3]:
+        path = folder/(&#x27;restored-&#x27;+m)
+        start = clock()
+        if m==&#x27;CSV.gz&#x27;:
+            db = open_db(path)
+            with gzip.open(dump,&#x27;rt&#x27;,encoding=&#x27;ascii&#x27;,newline=&#x27;&#x27;) as f, db.begin(write=True) as tx:
+                for row in csv.reader(f):
+                    i,c,a = map(int,row)
+                    tx.put(key.pack(i),value.pack(c,a),append=True)
+        else:
+            shutil.copytree(img,path)
+            db = open_db(path)
+            if m==&#x27;Replay&#x27;:
+                apply(db,json.loads(log.read_text())[:3])
+        restore = clock()-start
+        actual = digest(db)
+        count = db.stat()[&#x27;entries&#x27;]
+        wrong = sum(a != 100+i*97%100000+(i&lt;=1000)+(i&lt;=10000)+(i&lt;=50000) for i,c,a in scan(db))
+        verified = clock()-start
+        assert count==N and actual==(target if m==&#x27;Replay&#x27; else base)
+        assert wrong==(0 if m==&#x27;Replay&#x27; else 50000)
+        size = dump.stat().st_size if m==&#x27;CSV.gz&#x27; else (img/&#x27;data.mdb&#x27;).stat().st_size+(log.stat().st_size if m==&#x27;Replay&#x27; else 0)
+        records.append([r,m,times[m],size,restore,verified,count,wrong,base,target,damaged,actual])
+        print(f&#x27;  {m:8} {times[m]:8.4f}  {size:10}  {restore:9.4f}  {verified:9.4f}  {count}  {wrong:6}  {actual==target}&#x27;,flush=True)
+        if m==&#x27;Replay&#x27;:
+            apply(db,events[-1:])
+            assert digest(db)==damaged
+        db.close()
+    (out/&#x27;events.json&#x27;).write_bytes(log.read_bytes())
+
+print(&#x27;Python&#x27;,platform.python_version(),&#x27;| py-lmdb&#x27;,lmdb.__version__,&#x27;| LMDB&#x27;,lmdb.version(),&#x27;|&#x27;,platform.system())
+print(&#x27;  Method    save(s)       bytes  restore(s) verified(s)   rows   stale  target&#x27;)
+for r in range(1,6):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        trial(Path(tmp),r)
+    with (out/&#x27;runs.csv&#x27;).open(&#x27;w&#x27;,newline=&#x27;&#x27;) as f:
+        w = csv.writer(f)
+        w.writerow(&#x27;trial method save_s bytes restore_s verified_s rows stale base target damaged recovered&#x27;.split())
+        w.writerows(records)
+print(&#x27;Median seconds: save / restore / restore including checks&#x27;)
+for m in methods:
+    print(m,*(round(median(x[i] for x in records if x[1]==m),5) for i in (2,4,5)))
+print(&#x27;PASS: 15 restores and 5 over-replay controls. See runs.csv for hashes.&#x27;)
+
+
+</pre></details><details><summary>scale.py</summary><pre>&quot;&quot;&quot;Recheck all six datasets, printing median restore ms and archive sizes.&quot;&quot;&quot;
+import sys,csv,statistics
+from pathlib import Path
+extra,sql,kv=map(Path,sys.argv[1:] or [&#x27;extra&#x27;,&#x27;results&#x27;,&#x27;nosql&#x27;])
+rows=[]
+for n in [100000,250000,500000]:
+    hashes=set()
+    for engine,base,logical in [(&#x27;SQLite&#x27;,sql,&#x27;SQL.gz&#x27;),(&#x27;LMDB&#x27;,kv,&#x27;CSV.gz&#x27;)]:
+        directory=base if n==500000 else extra/(engine+str(n))
+        with (directory/&#x27;runs.csv&#x27;).open() as f:
+            data=list(csv.DictReader(f))
+        assert len(data)==15
+        for method in [logical,&#x27;Image&#x27;,&#x27;Replay&#x27;]:
+            group=[r for r in data if r[&#x27;method&#x27;]==method]
+            assert sorted(r[&#x27;trial&#x27;] for r in group)==list(&#x27;12345&#x27;)
+            for r in group:
+                hashes.add((r[&#x27;base&#x27;],r[&#x27;target&#x27;],r[&#x27;damaged&#x27;]))
+                assert int(r[&#x27;rows&#x27;])==n
+                assert int(r[&#x27;stale&#x27;])==(0 if method==&#x27;Replay&#x27; else 50000)
+                assert r[&#x27;recovered&#x27;]==r[&#x27;target&#x27; if method==&#x27;Replay&#x27; else &#x27;base&#x27;]
+            ms=statistics.median(float(r[&#x27;restore_s&#x27;])*1000 for r in group)
+            size=statistics.median(int(r[&#x27;bytes&#x27;]) for r in group)
+            rows.append([engine,n,method,round(ms,2),size])
+    assert len(hashes)==1 and len(set(next(iter(hashes))))==3
+with open(&#x27;scale.csv&#x27;,&#x27;w&#x27;,newline=&#x27;&#x27;) as f:
+    w=csv.writer(f)
+    w.writerow([&#x27;engine&#x27;,&#x27;orders&#x27;,&#x27;method&#x27;,&#x27;median_restore_ms&#x27;,&#x27;median_bytes&#x27;])
+    w.writerows(rows)
+for r in rows: print(*r)
+print(&#x27;PASS: 90 restores at three sizes. Matching stage hashes within each size.&#x27;)
+</pre></details><details><summary>capture.ps1</summary><pre>param($Python=&#x27;python&#x27;,$Run=&#x27;results&#x27;, $Script=&#x27;benchmark.py&#x27;)
+$ErrorActionPreference=&#x27;Stop&#x27;
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$form=New-Object System.Windows.Forms.Form
+$form.Text=&#x27;SEG2102 | Live recovery benchmark&#x27;
+$form.ClientSize=New-Object Drawing.Size(1030,765)
+$label=New-Object System.Windows.Forms.Label
+$label.Dock=&#x27;Fill&#x27;
+$label.Padding=14
+$label.BackColor=&#x27;#112637&#x27;
+$label.ForeColor=&#x27;White&#x27;
+$label.Font=New-Object Drawing.Font(&#x27;Consolas&#x27;,12)
+$form.Controls.Add($label)
+$label.Text=&quot;&gt; python -u $Script $Run&quot;+&quot;`n&quot;
+$form.Show()
+try {
+&amp; $Python -u $Script $Run | ForEach-Object {
+$label.Text += $_+[Environment]::NewLine
+$form.Refresh()
+[System.Windows.Forms.Application]::DoEvents()
+Write-Output $_
+if($_ -match &#x27;Trial 3|PASS:&#x27;){
+$bmp=New-Object Drawing.Bitmap($form.Width,$form.Height)
+$form.DrawToBitmap($bmp,$form.ClientRectangle)
+$bmp.Save((Join-Path (Resolve-Path $Run) &quot;execution-$($label.Text.Length).png&quot;),[Drawing.Imaging.ImageFormat]::Png)
+$bmp.Dispose()
+}
+}
+if($LASTEXITCODE){throw &#x27;Benchmark failed&#x27;}
+$label.Text | Set-Content &quot;$Run/transcript.txt&quot;
+} finally {$form.Dispose()}
+
+</pre></details>

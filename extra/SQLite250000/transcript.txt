@@ -1,0 +1,27 @@
+Python 3.12.16 | SQLite 3.55.0 | Windows-11-10.0.26300-SP0
+  Method    save(s)       bytes  restore(s) verified(s)   rows   stale  target
+Trial 1 | deleted 25000 | pre-delete SHA256 124540bd35eabaae
+  Image      0.0408     6414336     0.0399     0.4966  250000   50000  False
+  Replay     0.0426     6414405     0.0643     0.5608  250000       0  True
+  SQL.gz     0.8636     1847461     1.4084     2.7345  250000   50000  False
+Trial 2 | deleted 25000 | pre-delete SHA256 124540bd35eabaae
+  Replay     0.0994     6414405     0.1852     1.8473  250000       0  True
+  SQL.gz     0.8571     1847461     0.6824     1.0855  250000   50000  False
+  Image      0.0986     6414336     0.0501     0.5359  250000   50000  False
+Trial 3 | deleted 25000 | pre-delete SHA256 124540bd35eabaae
+  SQL.gz     1.1158     1847461     1.4190     2.1522  250000   50000  False
+  Image      0.0724     6414336     0.0980     0.6333  250000   50000  False
+  Replay     0.0733     6414405     0.0703     0.7072  250000       0  True
+Trial 4 | deleted 25000 | pre-delete SHA256 124540bd35eabaae
+  Image      0.0589     6414336     0.0730     0.6719  250000   50000  False
+  Replay     0.0600     6414405     0.1277     0.6330  250000       0  True
+  SQL.gz     0.9680     1847461     0.8142     1.2565  250000   50000  False
+Trial 5 | deleted 25000 | pre-delete SHA256 124540bd35eabaae
+  Replay     0.0577     6414405     0.1183     0.6759  250000       0  True
+  SQL.gz     0.6263     1847461     0.7131     1.0977  250000   50000  False
+  Image      0.0572     6414336     0.0519     0.5267  250000   50000  False
+Median seconds: save / restore / restore including checks
+SQL.gz 0.86359 0.81416 1.25655
+Image 0.05888 0.0519 0.53593
+Replay 0.05999 0.11834 0.67592
+PASS: 15 restores and 5 over-replay controls. See runs.csv for hashes.

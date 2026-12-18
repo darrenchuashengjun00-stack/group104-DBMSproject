@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480"><rect width="900" height="480" fill="white"/>
+<text x="10" y="35" font-family="Arial" font-size="25">Median time (ms)     /     restore only vs. including verification</text>
+<text x="10" y="88" font-family="Arial" font-size="25">SQLite SQL.gz</text>
+<rect x="205" y="62" width="479.8574409993307" height="34" fill="#aed5d1"/>
+<rect x="205" y="62" width="279.2275779938791" height="34" fill="#164466"/>
+<text x="699" y="88" font-family="Arial" font-size="25">1139.7 / 1958.6</text>
+<text x="10" y="153" font-family="Arial" font-size="25">SQLite Image</text>
+<rect x="205" y="127" width="202.68063549825456" height="34" fill="#aed5d1"/>
+<rect x="205" y="127" width="14.663494999549584" height="34" fill="#164466"/>
+<text x="699" y="153" font-family="Arial" font-size="25">59.9 / 827.3</text>
+<text x="10" y="218" font-family="Arial" font-size="25">SQLite Replay</text>
+<rect x="205" y="192" width="211.01722600200446" height="34" fill="#aed5d1"/>
+<rect x="205" y="192" width="19.79972399887629" height="34" fill="#164466"/>
+<text x="699" y="218" font-family="Arial" font-size="25">80.8 / 861.3</text>
+<text x="10" y="283" font-family="Arial" font-size="25">LMDB CSV.gz</text>
+<rect x="205" y="257" width="333.5937640001066" height="34" fill="#aed5d1"/>
+<rect x="205" y="257" width="168.52374000067357" height="34" fill="#164466"/>
+<text x="699" y="283" font-family="Arial" font-size="25">687.9 / 1361.6</text>
+<text x="10" y="348" font-family="Arial" font-size="25">LMDB Image</text>
+<rect x="205" y="322" width="171.89640999800758" height="34" fill="#aed5d1"/>
+<rect x="205" y="322" width="4.262264997232705" height="34" fill="#164466"/>
+<text x="699" y="348" font-family="Arial" font-size="25">17.4 / 701.6</text>
+<text x="10" y="413" font-family="Arial" font-size="25">LMDB Replay</text>
+<rect x="205" y="387" width="189.36270499805687" height="34" fill="#aed5d1"/>
+<rect x="205" y="387" width="19.67369600184611" height="34" fill="#164466"/>
+<text x="699" y="413" font-family="Arial" font-size="25">80.3 / 772.9</text>
+<text x="10" y="473" font-family="Arial" font-size="25">Dark = restore     Light = additional checks     Scale: 0 to 2000 ms</text>
+</svg>

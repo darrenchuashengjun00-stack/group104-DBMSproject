@@ -1,0 +1,17 @@
+> python -u extra.py extra
+SQLite read OK | write blocked: attempt to write a readonly database
+  Record intact. Reopened writable: delete succeeded.
+LMDB read OK | write blocked: Cannot start write transaction with read-only environment.: The data is invalid.
+
+
+  Record intact. Reopened writable: delete succeeded.
+SQLite 100000 orders | running 5 trials...
+SQL.gz 0.21312 0.22375 0.3301 | Image 0.02451 0.02974 0.14145 | Replay 0.02623 0.04676 0.15407
+LMDB 100000 orders | running 5 trials...
+CSV.gz 0.21693 0.18142 0.396 | Image 0.00193 0.01152 0.18799 | Replay 0.00265 0.08955 0.26485
+SQLite 250000 orders | running 5 trials...
+SQL.gz 0.86359 0.81416 1.25655 | Image 0.05888 0.0519 0.53593 | Replay 0.05999 0.11834 0.67592
+LMDB 250000 orders | running 5 trials...
+CSV.gz 0.65203 0.53008 1.39704 | Image 0.00348 0.03945 0.6042 | Replay 0.00488 0.10675 0.58235
+PASS: 60 additional restores, 20 over-replay controls and both access tests.
+
